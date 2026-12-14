@@ -4,6 +4,8 @@ mod _02a;
 mod _02b;
 mod _03a;
 mod _03b;
+mod _04a;
+// mod _04b;
 
 use std::collections::HashMap;
 
@@ -15,6 +17,8 @@ fn main() {
         ("02b", _02b::solve),
         ("03a", _03a::solve),
         ("03b", _03b::solve),
+        ("04a", _04a::solve),
+        // ("04b", _04b::solve),
     ]);
 
     let args: Vec<String> = std::env::args().collect();
