@@ -1,5 +1,7 @@
 mod _01a;
 mod _01b;
+mod _02a;
+mod _02b;
 
 use std::collections::HashMap;
 
@@ -7,18 +9,23 @@ fn main() {
     let solutions = HashMap::from([
         ("01a", _01a::solve as fn(&str) -> i64),
         ("01b", _01b::solve),
+        ("02a", _02a::solve),
+        ("02b", _02b::solve),
         // TODO...
     ]);
 
     let args: Vec<String> = std::env::args().collect();
-    let day = args[1].as_str();
-    let part = args[2].as_str();
+    let day = &args[1];
+    let part = &args[2];
 
-    let solution_name = &format!("{day}{part}");
-    let input_file = &format!("inputs/{day}.in");
-    let Ok(input_data) = std::fs::read_to_string(input_file) else {
-        panic!("\n\n*** Invalid input file: '{input_file}'\n\n");
+    let input_data = if args.len() > 3 {
+        &args[3]
+    } else {
+        let input_file = format!("inputs/{day}.in");
+        &std::fs::read_to_string(input_file).unwrap()
     };
+
+    let solution_name = format!("{day}{part}");
 
     let solution_func = solutions[solution_name.as_str()];
     let result = solution_func(input_data.trim());
