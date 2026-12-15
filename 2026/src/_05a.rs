@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 
 pub fn solve(input: &str) -> i64 {
-    let commands = _parse_microwave(input);
+    let commands = parse_microwave(input);
 
     let mut reachable_displays: HashSet<String> = HashSet::new();
     for k in 0..=3 {
@@ -19,13 +19,10 @@ pub fn solve(input: &str) -> i64 {
         }
     }
 
-    return reachable_displays
-        .iter()
-        .map(|display| _num_for_display(display))
-        .sum();
+    return sum_displays(&reachable_displays);
 }
 
-fn _parse_microwave(input: &str) -> HashMap<&str, Box<dyn Fn(&str) -> String + '_>> {
+pub fn parse_microwave(input: &str) -> HashMap<&str, Box<dyn Fn(&str) -> String + '_>> {
     let mut commands = HashMap::new();
 
     for cmd_str in input.split(" ") {
@@ -40,7 +37,7 @@ fn _parse_microwave(input: &str) -> HashMap<&str, Box<dyn Fn(&str) -> String + '
     return commands;
 }
 
-type CommandFunc<'a> = Box<dyn Fn(&str) -> String + 'a>;
+pub type CommandFunc<'a> = Box<dyn Fn(&str) -> String + 'a>;
 
 const _COMMAND_REGEX_PATTERNS_AND_MAKERS: [(&str, fn(Captures) -> CommandFunc); 6] = [
     (_APPEND_REGEX_PATTERN, _make_append),
@@ -97,13 +94,13 @@ fn _append(display: &str, digit: &str) -> String {
 
 fn _multiply(display: &str, digit: &str) -> String {
     let display_num = _num_for_display(display);
-    let digit_num: i64 = _num_for_digit(digit);
+    let digit_num = _num_for_digit(digit);
     return (display_num * digit_num).to_string();
 }
 
 fn _divide(display: &str, digit: &str) -> String {
     let display_num = _num_for_display(display);
-    let digit_num: i64 = _num_for_digit(digit);
+    let digit_num = _num_for_digit(digit);
     return (display_num / digit_num).to_string();
 }
 
@@ -127,11 +124,11 @@ fn _backspace(display: &str) -> String {
 }
 
 fn _num_for_display(display: &str) -> i64 {
-    return display.parse().unwrap();
+    return display.parse::<i64>().unwrap();
 }
 
 fn _num_for_digit(digit: &str) -> i64 {
-    return digit.parse().unwrap();
+    return digit.parse::<i64>().unwrap();
 }
 
 fn _permutations_with_replacement<T: Clone>(
@@ -139,4 +136,11 @@ fn _permutations_with_replacement<T: Clone>(
     k: usize,
 ) -> itertools::MultiProduct<std::vec::IntoIter<T>> {
     return itertools::repeat_n(values.clone(), k).multi_cartesian_product();
+}
+
+pub fn sum_displays(displays: &HashSet<String>) -> i64 {
+    return displays
+        .iter()
+        .map(|display| _num_for_display(display))
+        .sum();
 }
